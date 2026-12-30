@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="hu" data-theme="vilagos">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Sudoku</title>
+<meta name="description" content="Sudoku egy morcos cicával. Offline, reklám és követés nélkül.">
+<meta name="theme-color" content="#f6f1e7">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="cat.css">
+</head>
+<body>
+<noscript>A játékhoz engedélyezd a JavaScriptet.</noscript>
+
+<main id="home" class="screen">
+  <header class="bar end">
+    <button class="icon" id="bStats" aria-label="Statisztika"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></button>
+    <button class="icon" id="bSet" aria-label="Beállítások és témák"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+  </header>
+  <div class="hero">
+    <div id="catHome"></div>
+    <h1>Sudoku</h1>
+    <p id="homeSay" class="soft"></p>
+    <b id="homePts"></b>
+  </div>
+  <div class="menu">
+    <button class="big primary" id="bCont" hidden></button>
+    <button class="daily" id="bDaily"><svg viewBox="0 0 24 24"><path d="M5 6h14v14H5zM5 10h14M9 3v4M15 3v4M9 15l2 2 4-4"/></svg><span><b>Napi sudoku</b><small id="dailyState"></small></span></button>
+    <h2>Új játék</h2>
+    <div class="levels" id="levels"></div>
+  </div>
+</main>
+
+<main id="daily" class="screen" hidden>
+  <header class="bar">
+    <button class="icon" id="dBack" aria-label="Vissza a kezdőlapra"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="lvl"><b>Napi sudoku</b></div>
+  </header>
+  <div class="month"><button class="icon" id="mPrev" aria-label="Előző hónap"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="mName" aria-live="polite"></b><button class="icon" id="mNext" aria-label="Következő hónap"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="week" aria-hidden="true"><span>H</span><span>K</span><span>Sze</span><span>Cs</span><span>P</span><span>Szo</span><span>V</span></div>
+  <div id="days"></div>
+  <div class="goal"><div class="track"><i id="mBar"></i></div><p id="mGoal"></p></div>
+  <h2 id="dName"></h2><p id="dSay" class="soft" role="status"></p>
+  <div class="levels" id="dLevels"></div>
+  <div id="gifts"></div>
+</main>
+
+<main id="game" class="screen" hidden>
+  <header class="bar">
+    <button class="icon" id="bBack" aria-label="Vissza a kezdőlapra"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="lvl"><b id="gLevel"></b><small id="gErr"></small></div>
+    <button class="time" id="bPause" aria-label="Szünet"><span id="gTime"></span><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+    <button class="icon" id="bSet2" aria-label="Beállítások és témák"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+  </header>
+  <div class="catrow"><div id="catGame"></div><p id="say" class="bubble" role="status"></p></div>
+  <div class="boardwrap">
+    <div id="board" role="group" aria-label="Sudoku-tábla"></div>
+    <button id="paused" hidden><b>Szünet</b><span>Koppints a folytatáshoz</span></button>
+  </div>
+  <div class="controls">
+    <div class="tools">
+      <button id="tUndo"><svg viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 010 10h-4"/></svg>Visszavon</button>
+      <button id="tNote" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 19l1-4L16 5l3 3L9 18zM14 7l3 3"/></svg><span>Jegyzet</span></button>
+      <button id="tHint"><svg viewBox="0 0 24 24"><path d="M9 17h6M10 20h4M8.500 14a6 6 0 117 0c-.6.6-.5 1.500-.5 3H9c0-1.500.1-2.400-.5-3z"/></svg>Tipp</button>
+      <button id="tReveal"><svg viewBox="0 0 24 24"><path d="M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.600"/></svg>Felfedés</button>
+    </div>
+    <div class="pad" id="pad"></div>
+    <section id="hint" hidden aria-live="polite">
+      <div class="hhead"><b id="hTitle"></b><button class="icon" id="hClose" aria-label="Tipp bezárása"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <p id="hText"></p>
+      <div class="hbtn"><button class="big" id="hPrev">Előző</button><button class="big primary" id="hNext"></button></div>
+    </section>
+  </div>
+</main>
+
+<div id="veil" hidden><div id="dlg" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+
+<script src="engine.js"></script>
+<script src="cat.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
